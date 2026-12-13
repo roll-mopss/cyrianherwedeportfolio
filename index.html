@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Herwede Cyrian</title>
+<style>
+@font-face{font-family:Mono;src:url(fonts/intel-one-mono-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Mono;src:url(fonts/intel-one-mono-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Titre;src:url(fonts/HeadingNow.ttf) format("truetype")}
+:root{--bleu:#0030ec;--u:min(1vw,19.2px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Mono,monospace;background:#fff;color:#000;-webkit-font-smoothing:antialiased}
+a,button{font:700 clamp(14px,1.25vw,24px) Mono,monospace;color:var(--bleu);background:none;border:0;text-decoration:none;cursor:pointer;display:inline-block;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+a:active,button:active{transform:scale(.9)}
+.rebond{animation:rebond .38s cubic-bezier(.34,1.56,.64,1)}
+@keyframes rebond{0%{transform:scale(1)}35%{transform:scale(.9)}70%{transform:scale(1.07)}100%{transform:scale(1)}}
+.langue span{opacity:.4;transition:opacity .3s ease}
+.langue.bascule{animation:bascule .42s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bascule{0%{transform:perspective(220px) rotateX(0) scale(1)}40%{transform:perspective(220px) rotateX(75deg) scale(.9)}100%{transform:perspective(220px) rotateX(0) scale(1)}}
+.traduction{animation:traduction .4s cubic-bezier(.22,1,.36,1)}
+@keyframes traduction{from{opacity:0;transform:translateY(7px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+.page{display:none;min-height:100vh;min-height:100svh;position:relative}
+.page.on{display:flex;flex-direction:column;animation:in .5s ease}
+@keyframes in{from{opacity:0}}
+nav.haut{pointer-events:none;position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;padding:clamp(18px,2.4vw,46px);z-index:5}
+nav.haut a,nav.haut button{pointer-events:auto}
+nav.haut div{display:flex;gap:clamp(14px,1.2vw,24px)}
+.logo{display:block;max-width:100%;height:auto}
+.logo-texte{color:var(--bleu);font-style:italic;font-family:cursive;border:2px solid;border-radius:50%;padding:.4em 1.2em;white-space:nowrap}
+#accueil{align-items:center;justify-content:center}
+#accueil a{display:flex;flex-direction:column;align-items:center;width:clamp(220px,29.7vw,571px);text-align:center}
+#accueil .logo{width:100%}
+#accueil .entrer{display:block;margin-top:clamp(14px,1.5vw,26px);font:400 clamp(14px,1.25vw,24px) Mono,monospace;letter-spacing:.12em;color:var(--bleu)}
+#accueil .logo-texte{font-size:2em;display:inline-block}
+#projets{align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y}
+.carrousel{display:flex;align-items:center;gap:clamp(8px,2vw,40px)}
+.fleche{width:44px;height:64px;font-size:0}
+.fleche::after{content:"";display:block;width:16px;height:16px;margin:auto;border:solid #ddd;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.fleche.prev::after{transform:rotate(-135deg)}
+.fleche:hover::after,.fleche:focus-visible::after{border-color:var(--bleu)}
+.carte{display:block;width:min(62vw,520px);text-align:center;font-weight:400;user-select:none}
+.carte strong{display:block;font:400 clamp(72px,6.25vw,120px)/.84 Titre,sans-serif;text-transform:uppercase;white-space:pre-line}
+.carte span{display:block;margin-top:14px;white-space:pre-line;line-height:1.1}
+.carte.g{animation:g .35s ease}.carte.d{animation:d .35s ease}
+@keyframes g{from{opacity:0;transform:translateX(60px)}}
+@keyframes d{from{opacity:0;transform:translateX(-60px)}}
+.hero{position:relative;background:#f4f4f4}
+.hero img,.hero iframe{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:0}
+[hidden]{display:none!important}
+.legende{display:flex;justify-content:space-between;gap:20px;padding:14px 3.6% 0;color:var(--bleu);font-weight:700;font-size:clamp(14px,1.25vw,24px)}
+.legende a{font:inherit}
+.galerie{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,4.3vw,83px);padding:clamp(20px,2.4vw,46px)}
+.galerie div{background:#d9d9d9;aspect-ratio:var(--format,554/408);overflow:hidden}
+.galerie img{display:block;width:100%;height:100%;object-fit:cover}
+h2{font-size:clamp(17px,1.25vw,24px);text-align:center;padding:2em 20px}
+.texte{max-width:1540px;padding:0 clamp(20px,2.4vw,46px) 60px;font-size:clamp(14px,.84vw,16px);line-height:2.4}
+.texte p+p{margin-top:2.4em}
+footer{background:#f5f5f5;padding:40px 20px;display:flex;flex-direction:column;align-items:center;gap:36px}
+footer .logo{width:196px}
+footer div{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 28px}
+footer div a{font-weight:400}
+footer div a.actif{font-weight:700}
+footer div a{font-weight:400}
+
+/* ===== Page About : illusion de glissement ===== */
+#about{height:230vh;min-height:230vh;padding:0}
+#about.on{display:block}
+.about-scene{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:clamp(36px,3.2vw,64px) clamp(20px,7vw,140px) 0;display:flex;flex-direction:column}
+#about .about-sous{text-align:center;font:700 clamp(14px,1.1vw,20px) Mono,monospace;color:var(--bleu);margin-bottom:6px}
+#about h1{font:400 clamp(60px,6.25vw,120px)/.84 Titre,sans-serif;color:var(--bleu);text-align:center;margin-bottom:clamp(28px,4vw,76px)}
+.colonnes{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:32px 4%;font-size:clamp(12px,.84vw,16px);line-height:1.85}
+.colonnes h3{font-size:clamp(16px,1.25vw,24px);margin-bottom:1.4em}
+.colonnes p{margin-bottom:1.7em}
+.portrait-wrap{position:absolute;left:50%;bottom:0;height:98vh;height:98svh;aspect-ratio:1024/682;transform:translate3d(-50%,69%,0);z-index:3;pointer-events:none;will-change:transform}
+.portrait-wrap img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom center;user-select:none}
+
+#contact{align-items:center;justify-content:space-between;padding:100px 20px 44px}
+#contact ul{list-style:none;margin:auto;font-size:clamp(14px,1.25vw,24px);line-height:1.8;overflow-wrap:anywhere}
+#contact ul a{color:#000;font:inherit}
+#contact li:nth-child(2){margin-bottom:1.8em}
+#contact .logo{width:134px}
+@media(max-width:900px){
+ .hero iframe{aspect-ratio:890/530;margin-top:64px}
+ .portrait-wrap{height:auto;width:115vw}
+}
+@media(min-width:901px){.sombre nav.haut a,.sombre nav.haut button{color:#fff}}
+@media(max-width:1000px){.colonnes{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+ .colonnes,.galerie{grid-template-columns:1fr}
+ .hero img{aspect-ratio:3/2;margin-top:64px}
+ .portrait-wrap{width:130vw}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="page" id="accueil">
+  <a href="#projets" aria-label="Entrer sur le site"><img class="logo" src="assets/logo.svg" alt="Herwede Cyrian"><span class="entrer" data-en="ENTER">ENTRER</span></a>
+</section>
+
+<section class="page" id="projets">
+  <nav class="haut"><div><a href="#about">about</a><a href="#contact">contact</a></div><button class="langue">fr/en</button></nav>
+  <div class="carrousel">
+    <button class="fleche prev" aria-label="Projet précédent">‹</button>
+    <a class="carte" href="#projet-1"><strong></strong><span></span></a>
+    <button class="fleche next" aria-label="Projet suivant">›</button>
+  </div>
+</section>
+
+<section class="page" id="projet">
+  <nav class="haut"><div><a href="#projets">menu</a><a href="#about">about</a><a href="#contact">contact</a></div><button class="langue">fr/en</button></nav>
+  <div class="hero"><img id="p-hero" alt=""><iframe id="p-demo" title="Lecteur Swipe interactif" hidden></iframe></div>
+  <p class="legende"><a id="p-plein" href="lecteur/index.html" target="_blank" data-en="full screen ↗">plein écran ↗</a><span id="p-legende"></span></p>
+  <div class="galerie" id="p-galerie"></div>
+  <h2 id="p-accroche"></h2>
+  <div class="texte" id="p-texte"></div>
+  <footer>
+    <a href="#accueil" aria-label="Accueil"><img class="logo" src="assets/logo.svg" alt="Herwede Cyrian"></a>
+    <div id="p-nav-projets"></div>
+  </footer>
+</section>
+
+<section class="page" id="about">
+  <div class="about-scene">
+    <nav class="haut"><div><a href="#projets">menu</a><a href="#contact">contact</a></div><button class="langue">fr/en</button></nav>
+    <p class="about-sous">about</p>
+    <h1>HERWEDE<br>CYRIAN</h1>
+    <div class="colonnes">
+      <div><h3 data-en="SKILLS">COMPETENCES</h3>
+        <p><span data-en="Adobe suite:">Suite Adobe :</span><br>Illustrator ++++<br>Photoshop ++<br>InDesign +++<br>Premiere Pro +++<br>Lightroom ++++</p>
+        <p>3D :<br>Rhino 3D ++<br>KeyShot +</p>
+        <p data-en="AI (Claude Code) +++">IA (Claude Code) +++</p>
+        <p data-en="Prototyping ++++<br>Electronics ++<br>Photography +++++">Prototypage ++++<br>Électronique ++<br>Photographie +++++</p></div>
+      <div><h3 data-en="EDUCATION">FORMATIONS</h3>
+        <p data-en="2023 - 2025:<br>Baccalaureate in Applied Arts (STD2A)<br>Lycée Le Corbusier, 67000 Strasbourg, France">2023 - 2025 :<br>Baccalauréat en Arts appliqués (STD2A)<br>Lycée Le Corbusier, 67000 Strasbourg France</p>
+        <p data-en="2025 - present<br>DNMADE Object: use, innovation and production<br>ENSAAMA, 75015 Paris, France">2025 - ajd<br>DNMADE mention Objet : usage, innovation et production<br>ENSAAMA, 75015 Paris France</p></div>
+      <div><h3 data-en="EXPERIENCE">EXPERIENCES</h3>
+        <p data-en="2026 - Product design workshop, Jieldé, Paris/Lyon">2026 - Workshop en design produit Jieldé, Paris/Lyon</p>
+        <p data-en="2025 - Glassmaking workshop<br>CIAV Meisenthal, Meisenthal">2025 - Workshop en verrerie<br>CIAV Meisenthal, Meisenthal</p>
+        <p data-en="2022 - Graphic design internship<br>UKU Media, Sélestat">2022 - Stage en design graphique<br>UKU Media, Sélestat</p></div>
+      <div><h3 data-en="LANGUAGES">LANGUES</h3>
+        <p data-en="French - Native">Français - Natif</p>
+        <p data-en="English - Intermediate (B1/2)">Anglais - Intermédiaire (B1/2)</p>
+        <p data-en="German - School level (A2)">Allemand - Scolaire (A2)</p></div>
+    </div>
+    <div class="portrait-wrap" id="about-portrait" aria-hidden="true">
+      <img id="about-portrait-img" src="assets/portrait.png" alt="">
+    </div>
+  </div>
+</section>
+
+<section class="page" id="contact">
+  <nav class="haut"><div><a href="#projets">menu</a></div><button class="langue">fr/en</button></nav>
+  <ul>
+    <li><b>+TEL :</b> <a href="tel:+33614422093">+33 6 14 42 20 93</a></li>
+    <li><b>@MAIL :</b> <a href="mailto:cyrian.herwede@ensaama.net">cyrian.herwede@ensaama.net</a></li>
+    <li><b>WHATSAPP :</b> <a href="https://wa.me/33614422093">+33 6 14 42 20 93</a></li>
+    <li><b>IG :</b> <a href="https://instagram.com/injectionnn_">injectionnn_</a></li>
+    <li><b>LOC :</b> Paris / Strasbourg</li>
+  </ul>
+  <img class="logo" src="assets/logo.svg" alt="Herwede Cyrian">
+</section>
+
+<script>
+const vide = {accroche:["Texte à venir","Text coming soon"], texte:[[],[]], galerie:[]};
+const projets = [
+ {nom:"SWIPE", titre:"SW\nIPE", tags:["PRODUIT\nMUSIQUE","PRODUCT\nMUSIC"], legende:"swipe - 2026", demo:"lecteur/index.html",
+  galerie:["assets/swipe-1.jpg","assets/swipe-2.jpg","assets/swipe-3.jpg"],
+  accroche:["Ne pas voir le streaming comme un réseau social.","Don't treat streaming like a social network."],
+  texte:[[
+   "Le projet swipe naît du constat que lorsque nous utilisons les applications de streaming depuis le téléphone nous avons tendance à diverger vers d’autres applications à la moindre notification. Ce qui renforce ces addictions au smartphone. Le projet ne vise pas à se placer en rupture des applications de streaming mais de se demander comment voir le streaming de musique par le biais d’un nouveau médium similaire au CD ou au lecteur vinyle. Swipe c’est un projet 360° contenant une application fonctionnelle utilisant la bibliothèque musicale officielle de Spotify. Cependant l’application a été façonnée de manière à ce que l’on écoute ce que l’on a envie d’écouter et pas par une playlist qui nous est suggérée par un algorithme propulsé par de la publicité. L’UI du boîtier a volontairement été ultra simplifiée pour ne pas être polluée par une masse d’informations. Cependant il dispose de tous les services classiques d’une application de streaming : sa bibliothèque, ses titres en lecture, une barre de recherche, la page artiste etc.",
+   "Aussi, la navigation est faisable de deux façons différentes : premièrement, une navigation uniquement grâce à un bouton pour lequel a été adapté un clavier, ou une navigation plus classique par écran tactile."],[
+   "Swipe started from a simple observation: when we use streaming apps on our phones, we tend to drift to other apps at the slightest notification, which feeds smartphone addiction. The project does not aim to break away from streaming apps, but to ask how music streaming could live in a new medium, similar to a CD or record player. Swipe is a 360° project that includes a working application using Spotify's official music library. The application is designed so that you listen to what you want to hear, not to a playlist suggested by an advertising-driven algorithm. The device's interface is deliberately very simple, so it is not cluttered with information. It still offers the usual features of a streaming app: your library, what is playing, a search bar, artist pages and so on.",
+   "You can navigate it in two ways: with a single knob, using a keyboard designed for it, or more conventionally through the touchscreen."]]},
+ {nom:"SKYLINE", titre:"SKY\nLINE", tags:["SOCIAL","SOCIAL"], legende:"skyline", hero:"assets/skyline-couverture.jpg",
+  galerie:["assets/skyline-1.jpg","assets/skyline-2.jpg","assets/skyline-3.jpg"],
+  accroche:["Le travail entre enfants unique et lien social.","Only children and social connection."],
+  texte:[[
+   "Ce projet interroge l’ennui et la perception du temps chez l’enfant dans les espaces d’attentes, tels que les cabinets médicaux ou les institutions publiques. L’enjeu est de transformer un moment subi en une opportunité de lien social. Le projet propose un plateau de jeu fixe invitant les enfants de 5 à 10 ans à exercer leur motricité fine. Au-delà de l’aspect ludique, le dispositif vise à briser l’isolement en favorisant les interactions multijoueurs, permettant ainsi de réduire le stress et la tension liées à ces environnements souvent anxiogènes. D’un point de vue technique, le jeu s’articule autour d’un plateau coulissant où s’insèrent 100 pièces de pin entièrement usinées manuellement. Leur agencement dessine une silhouette sculpturale évoquant un paysage urbain, laissant libre cours à l’imaginaire de l’enfant. Ce choix esthétique minimaliste s’éloigne volontairement des codes chromatiques saturés du jouet traditionnel.",
+   "Le système se compose de 5 typologies de modules déclinés en 3 teintes naturelles. Les pièces, conçues en pin massif, sont teintées au brou de noix et protégées à l’huile de lin pour un fini durable. L’ensemble est accueilli dans un cadre carré de 40x40 cm qui assure le maintien et la structure de l’objet."],[
+   "This project looks at boredom and how children perceive time in waiting areas, such as medical practices or public institutions. The aim is to turn an endured moment into an opportunity for social connection. It offers a fixed game board that invites children aged 5 to 10 to practise their fine motor skills. Beyond play, it aims to break isolation by encouraging multiplayer interaction, reducing the stress and tension of these often anxious environments. Technically, the game is built around a sliding board that holds 100 pine pieces, all machined by hand. Their arrangement draws a sculptural silhouette reminiscent of a cityscape, leaving room for the child's imagination. This minimalist aesthetic deliberately moves away from the saturated colour codes of traditional toys.",
+   "The system consists of 5 types of module in 3 natural shades. The solid pine pieces are stained with walnut stain and protected with linseed oil for a durable finish. Everything sits in a 40x40 cm square frame that holds and structures the object."]]},
+ {nom:"FIAT LUX", titre:"FIAT\nLUX", tags:["LUMINAIRE","LIGHTING"], legende:"fiat lux", hero:"assets/fiatlux-couverture.jpg",
+  sombre:true,
+  format:"2/3",
+  galerie:["assets/fiatlux-1.jpg","assets/fiatlux-2.jpg","assets/fiatlux-3.jpg"],
+  accroche:["Un luminaire s’adaptant à tous les intérieurs","A light that adapts to any interior"],
+  texte:[[
+   "La forme triangulaire de la lampe a été pensée pour une modularité totale : elle peut se poser sur n’importe quelle face, se nicher dans un angle ou s’installer dans les recoins les plus étroits d’un logement. Chaque face devient source de lumière grâce à un diffuseur en papier, garantissant une diffusion homogène et apaisante.",
+   "Le système d’attache répond directement aux contraintes de la location. L’utilisation d’aimants offre une solution de fixation murale « sans trace », permettant d’investir les murs sans compromettre la caution de l’étudiant.",
+   "Le luminaire est accompagné de deux platines aimantées, offrant une grande liberté d’installation. Pour un confort d’usage optimal, notamment lorsque la lampe est positionnée en hauteur, l’éclairage LED est pilotable à distance via une télécommande."],[
+   "The lamp's triangular shape was designed for complete modularity: it can rest on any of its faces, nestle into a corner or fit into the tightest spots of a home. Each face becomes a light source thanks to a paper diffuser, giving an even, calming glow.",
+   "The mounting system responds directly to the constraints of renting. Magnets offer a wall fixing that leaves no trace, so students can make use of their walls without risking their deposit.",
+   "The light comes with two magnetic plates, giving great freedom of installation. For comfortable use, especially when the lamp is mounted high up, the LED lighting can be operated with a remote control."]]},
+ {nom:"BLACK ROSES", titre:"BLACK\nROSES", tags:["EXPÉRIMENTATION","EXPERIMENTATION"], legende:"black roses", hero:"assets/blackroses-couverture.jpg",
+  sombre:true, cadrage:"center top",
+  format:"3/2",
+  galerie:["assets/blackroses-1.jpg","assets/blackroses-2.jpg","assets/blackroses-3.jpg"],
+  accroche:["Un pendentif fantaisie avec un message culturel","A fashion pendant with a cultural message"],
+  texte:[[
+   "Ce projet explore l’hybridation entre les codes de la culture urbaine et les exigences de la joaillerie artisanale. L’objectif est d’offrir une place aux esthétiques contemporaines du rap au sein des savoir-faire traditionnels, créant ainsi un pont entre deux univers a priori opposés.",
+   "La phase de recherche s’articule autour de l’identité visuelle d’un album de l’artiste Josman. Par un travail de kirigami, l’illustration originale est réinterprétée et fusionnée avec une phrase marquante de l’œuvre. Ce découpage sert ensuite de support technique pour la suite du processus.",
+   "Le projet se poursuit par une exploration de l’émaillage sur cuivre. Le kirigami est utilisé comme pochoir pour créer des motifs organiques, notamment des arbres dont les variations jouent sur le contraste entre la délicatesse et la « dureté » symbolique de la culture hip-hop.",
+   "Tirant son inspiration des pendentifs américains de Jacob Arabo, le projet en propose une lecture plus discrète et « fantaisie », adaptée à un public féminin. On retrouve au dos de l’objet, gravé dans le verre, le texte initialement présent sur le kirigami, ajoutant une dimension intime et narrative à la pièce."],[
+   "This project explores a hybrid between the codes of urban culture and the demands of artisanal jewellery. The aim is to give contemporary rap aesthetics a place within traditional craft, building a bridge between two seemingly opposite worlds.",
+   "The research phase centres on the visual identity of an album by the artist Josman. Through kirigami, the original artwork is reinterpreted and merged with a striking line from the record. This cut-out then serves as a technical tool for the rest of the process.",
+   "The project continues with an exploration of enamelling on copper. The kirigami is used as a stencil to create organic patterns, notably trees whose variations play on the contrast between delicacy and the symbolic “toughness” of hip-hop culture.",
+   "Inspired by the American pendants of Jacob Arabo, the project offers a more understated, fashion-jewellery reading of them, designed for women. On the back, engraved in the glass, is the text first cut into the kirigami, adding an intimate, narrative dimension to the piece."]]},
+ {nom:"HARD ROCK", titre:"HARD\nROCK", tags:["TEXTILE","TEXTILE"], legende:"hard rock", hero:"assets/hardrock-couverture.jpg",
+  galerie:["assets/hardrock-1.jpg","assets/hardrock-2.jpg","assets/hardrock-3.jpg"],
+  accroche:["Proposer un nouveau prisme aux courses d’ultra-endurance","Offering a new perspective on ultra-endurance racing"],
+  texte:[[
+   "Ces dernières années, la course à pied et l’ultra-trail (type UTMB) ont connu un essor massif. Cette démocratisation de l’endurance extrême impose de nouveaux standards de performance et de sécurité, redéfinissant les attentes des athlètes vis-à-vis de leur équipement. Au cœur de cette pratique, le sac est l’équipement principal : il centralise les fonctions vitales de l’athlète (hydratation, protection thermique, nutrition). Ce projet naît de la volonté d’adapter cet outil aux contraintes spécifiques des courses de très longue distance.",
+   "La structure du sac utilise un Nylon 44D, choisi pour son excellent rapport légèreté/étanchéité, garantissant une protection efficace du contenu face aux conditions météorologiques changeantes. La singularité du projet réside dans sa doublure transformable : elle se déploie pour devenir un tapis de sol et un sac de couchage d’appoint. Conçue pour des micro-siestes de 20 minutes maximum, cette solution intégrée permet d’économiser entre 600 g et 1 kg par rapport à un matériel de bivouac traditionnel. Le sac embarque également un réservoir d’eau de 1,5 L et dispose de poches interchangeables pour une modularité totale selon le profil de l’utilisateur."],[
+   "In recent years, running and ultra-trail racing (such as the UTMB) have seen massive growth. This democratization of extreme endurance sets new standards for performance and safety, redefining athletes' expectations of their gear. At the core of the discipline, the pack is the primary piece of equipment: it centralizes the athlete's vital functions (hydration, thermal protection, nutrition). This project stems from the desire to adapt this tool to the specific demands of ultra-distance races.",
+   "The pack's structure uses 44D Nylon, chosen for its excellent weight-to-waterproofing ratio, ensuring reliable protection of its contents in changing weather conditions. The project's distinctive feature lies in its convertible lining: it unfolds into a ground mat and an emergency sleeping bag. Designed for power naps of up to 20 minutes, this integrated solution saves between 600 g and 1 kg compared to traditional bivouac gear. The pack also carries a 1.5 L water bladder and features interchangeable pockets for complete modularity tailored to each runner's profile."]]},
+ {nom:"JIELDE H/C", titre:"JIELDE\nH/C", tags:["LUMINAIRE","LIGHTING"], legende:"jielde h/c", hero:"assets/jielde-couverture.png",
+  sombre:true, cadrage:"center 60%",
+  format:"2/3",
+  galerie:["assets/jielde-1.jpg","assets/jielde-2.jpg","assets/jielde-3.jpg"],
+  accroche:["Renouveler l’image d’une marque industrielle dont l’image n’a pas bougé depuis 75 ans.","Renewing the image of an industrial brand whose identity hasn't changed in 75 years."],
+  texte:[[
+   "Jieldé est un fabricant français de luminaires très important dans l’héritage industriel. Cependant aujourd’hui face à la concurrence l’enseigne a dû changer sa cible. Ce projet vise à reprendre tous les codes importants pour la marque et de les améliorer pour faciliter l’usage des utilisateurs de ces luminaires. Les axes d’amélioration se sont séparés en l’optimisation de 3 éléments de la lampe iconique Loft.",
+   "Depuis sa création en 1950 Jieldé a fait le choix de garder des rotules serrées grâce à deux clés de 10. Cependant la lampe a tendance à se desserrer toute seule lorsqu’on la manipule, sauf que si on la serre trop elle ne se manipule plus. L’idée a alors été de rajouter simplement deux poignées qui se fondent dans le corps de la lampe permettant en un geste de serrer ou de desserrer pour redonner à Jieldé son image originale : une lampe pratique et utile. Les poignées ici imprimées en 3D se glissent directement sur les écrous ce qui permet de ne pas avoir à repenser la construction de tout le bras."],[
+   "Jieldé is a French lighting manufacturer of major significance in industrial heritage. Today, however, facing new competition, the brand has had to shift its target audience. This project aims to take all the key codes of the brand and refine them to improve everyday usability. The areas of improvement were broken down into the optimization of 3 elements of the iconic Loft lamp.",
+   "Since its creation in 1950, Jieldé has chosen to keep its ball joints tightened using two 10 mm wrenches. Yet the lamp tends to loosen on its own when adjusted, while overtightening makes it impossible to move. The idea was simply to add two handles that blend into the body of the lamp, allowing the user to tighten or loosen the joints in a single gesture and restore Jieldé's original image: a practical and useful lamp. These 3D-printed handles slide directly onto the existing nuts, avoiding any need to redesign the construction of the entire arm."]]},
+ {nom:"FILTREO", titre:"FIL\nTREO", tags:["INDUSTRIEL","INDUSTRIAL"], legende:"filtreo", hero:"assets/filtreo-couverture.jpg",
+  format:"4/3",
+  galerie:["assets/filtreo-1.jpg","assets/filtreo-2.jpg","assets/filtreo-3.jpg"],
+  accroche:["Intégrer une meilleure qualité d’eau dans le café.","Bringing better water quality to coffee."],
+  texte:[[
+   "Nos cafés sont constitués à 98 % d’eau et, aujourd’hui, les eaux sont polluées plus que de raison, principalement dans les grandes villes, là même où l’on trouve les utilisateurs cibles de Nespresso. L’idée est donc de trouver un moyen efficace de purifier l’eau du café en un instant, sans perturber la contenance ni la praticité des réservoirs d’origine.",
+   "D’où un système innovant de purification par osmose inverse, inspiré des outils de plomberie écologique. Pour assurer cette purification mécaniquement et facilement, une chambre en caoutchouc est disposée dans la partie supérieure. L’eau du robinet la remplit, puis la chambre se comprime et pousse l’eau par un trou de 3 mm de diamètre à travers une membrane de 0,2 micron. Ensuite, pour garder une eau propre et permettre un changement simple du filtre, un charbon actif est inséré.",
+   "L’évacuation reste la même que sur une machine classique. Le système est donc entièrement mécanique et ne demande pas de changer de réservoir : c’est un objet externe."],[
+   "Coffee is 98% water, and today water is far more polluted than it should be, especially in large cities, which is exactly where Nespresso's target users live. The idea is to find an effective way to purify coffee water in an instant, without affecting the capacity or convenience of the original tanks.",
+   "The answer is an innovative reverse-osmosis purification system inspired by eco-friendly plumbing tools. To purify the water mechanically and easily, a rubber chamber sits at the top. Tap water fills it, then the chamber compresses and pushes the water through a 3 mm hole and a 0.2 micron membrane. Activated carbon is then added to keep the water clean and make the filter easy to change.",
+   "The outlet is the same as on a standard machine. The system is therefore fully mechanical and does not require replacing the tank: it is an external object."]]},
+];
+
+const $ = s => document.querySelector(s);
+let i = 0, en = 0;
+
+function carte(sens){
+  const p = projets[i], c = $(".carte");
+  c.href = "#projet-" + (i+1);
+  c.querySelector("strong").textContent = p.titre;
+  c.querySelector("span").innerHTML = "<b>"+(i+1)+"/"+projets.length+"</b>\n" + p.tags[en];
+  c.classList.remove("g","d"); void c.offsetWidth; if(sens) c.classList.add(sens>0?"g":"d");
+}
+function aller(s){ i = (i+s+projets.length) % projets.length; carte(s); }
+
+function projet(){
+  const p = projets[i], nom = p.titre.replace("\n","").toLowerCase();
+  const h = $("#p-hero"), d = $("#p-demo");
+  h.hidden = !!p.demo; d.hidden = !p.demo; $("#p-plein").style.visibility = p.demo ? "" : "hidden";
+  if(p.demo){ if(d.getAttribute("src") !== p.demo) d.src = p.demo; } else d.removeAttribute("src");
+  h.style.visibility = p.hero ? "" : "hidden";
+  if(p.hero) h.src = p.hero; else h.removeAttribute("src");
+  h.alt = nom;
+  h.style.objectPosition = p.cadrage || "center";
+  $("#p-legende").textContent = p.legende || nom;
+  $("#p-galerie").innerHTML = [0,1,2].map(n => "<div>" + (p.galerie[n] ? '<img src="'+p.galerie[n]+'" alt="">' : "") + "</div>").join("");
+  $("#projet").classList.toggle("sombre", !!p.sombre);
+  $("#p-galerie").style.setProperty("--format", p.format || "554/408");
+  $("#p-accroche").textContent = p.accroche[en];
+  $("#p-texte").innerHTML = p.texte[en].map(t => "<p>"+t+"</p>").join("");
+  $("#p-nav-projets").innerHTML = projets.map((pr, idx) =>
+    '<a href="#projet-'+(idx+1)+'"'+(idx===i?' class="actif" aria-current="page"':'')+'>'+(pr.nom || pr.titre.replace("\n"," "))+'</a>'
+  ).join("");
+}
+
+/* ===== Illusion scroll sur la page About ===== */
+const PORTRAIT_DEBUT = 69;
+let portraitCible = PORTRAIT_DEBUT, portraitActuel = PORTRAIT_DEBUT, portraitRaf = null;
+function majCiblePortrait(){
+  const about = $("#about");
+  if(!about || !about.classList.contains("on")) return;
+  const maxScroll = Math.max(1, about.offsetHeight - innerHeight);
+  const p = Math.min(1, Math.max(0, scrollY / maxScroll));
+  portraitCible = PORTRAIT_DEBUT * (1 - p);
+  if(!portraitRaf) portraitRaf = requestAnimationFrame(animerPortrait);
+}
+function animerPortrait(){
+  portraitRaf = null;
+  const w = $("#about-portrait");
+  if(!w || !$("#about").classList.contains("on")) return;
+  portraitActuel += (portraitCible - portraitActuel) * 0.18;
+  if(Math.abs(portraitCible - portraitActuel) < 0.04) portraitActuel = portraitCible;
+  w.style.transform = `translate3d(-50%, ${portraitActuel.toFixed(2)}%, 0)`;
+  if(portraitActuel !== portraitCible) portraitRaf = requestAnimationFrame(animerPortrait);
+}
+addEventListener("scroll", majCiblePortrait, {passive:true});
+addEventListener("resize", majCiblePortrait, {passive:true});
+
+function route(){
+  let id = location.hash.slice(1) || "accueil";
+  const m = id.match(/^projet-(\d+)$/);
+  if(m && projets[m[1]-1]){ i = m[1]-1; projet(); id = "projet"; }
+  if(!document.getElementById(id)) id = "accueil";
+  if(id!=="projet") $("#p-demo").removeAttribute("src");
+  document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id===id));
+  if(id==="projets") carte();
+  scrollTo(0,0);
+  if(id==="about"){
+    portraitCible = PORTRAIT_DEBUT;
+    portraitActuel = PORTRAIT_DEBUT;
+    const w = $("#about-portrait");
+    if(w) w.style.transform = `translate3d(-50%, ${PORTRAIT_DEBUT}%, 0)`;
+  }
+}
+function animerTexte(el){
+  if(!el) return;
+  el.classList.remove("traduction");
+  void el.offsetWidth;
+  el.classList.add("traduction");
+}
+function majBoutonsLangue(animer){
+  document.querySelectorAll(".langue").forEach(b => {
+    b.innerHTML = en ? "<span>fr</span>/en" : "fr/<span>en</span>";
+    if(animer){
+      b.classList.remove("bascule");
+      void b.offsetWidth;
+      b.classList.add("bascule");
+    }
+  });
+}
+majBoutonsLangue(false);
+document.querySelectorAll(".langue").forEach(b => b.onclick = () => {
+  en = 1-en; document.documentElement.lang = en ? "en" : "fr";
+  majBoutonsLangue(true);
+  document.querySelectorAll("[data-en]").forEach(e => {
+    e.dataset.fr ??= e.innerHTML;
+    e.innerHTML = en ? e.dataset.en : e.dataset.fr;
+    if(e.closest(".page.on")) animerTexte(e);
+  });
+  carte();
+  if($("#projets").classList.contains("on")) animerTexte($(".carte span"));
+  if($("#projet").classList.contains("on")){
+    projet();
+    animerTexte($("#p-accroche"));
+    animerTexte($("#p-texte"));
+  }
+});
+$(".prev").onclick = () => aller(-1);
+$(".next").onclick = () => aller(1);
+const actif = () => $("#projets").classList.contains("on");
+addEventListener("keydown", e => { if($("#accueil").classList.contains("on") && e.key==="Enter"){ e.preventDefault(); location.hash="#projets"; } if(actif() && /Arrow(Left|Right)/.test(e.key)) aller(e.key==="ArrowRight"?1:-1); });
+let x = null, glisse = false, bloque = 0;
+$("#projets").addEventListener("pointerdown", e => { x = e.clientX; glisse = false; });
+addEventListener("pointerup", e => { if(x!==null && actif() && Math.abs(e.clientX-x)>40){ glisse = true; aller(e.clientX<x?1:-1); } x = null; });
+$(".carte").addEventListener("click", e => { if(glisse){ e.preventDefault(); glisse = false; } });
+$(".carte").addEventListener("dragstart", e => e.preventDefault());
+$("#projets").addEventListener("wheel", e => {
+  const v = Math.abs(e.deltaX)>Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  if(Math.abs(v)>20 && Date.now()>bloque){ bloque = Date.now()+600; aller(v>0?1:-1); }
+},{passive:true});
+
+document.addEventListener("click", e => {
+  const btn = e.target.closest("a, button");
+  if(!btn || btn.classList.contains("carte") || btn.classList.contains("langue")) return;
+  btn.classList.remove("rebond");
+  void btn.offsetWidth;
+  btn.classList.add("rebond");
+});
+
+/* Priorité à logo.svg, sinon logo.png, sinon texte */
+document.querySelectorAll("img.logo").forEach(img => {
+  const secours = () => {
+    const s = document.createElement("span");
+    s.className = "logo-texte";
+    s.textContent = "Herwede Cyrian";
+    img.replaceWith(s);
+  };
+  img.onerror = () => {
+    if(!img.dataset.triedPng){
+      img.dataset.triedPng = "1";
+      img.src = "assets/logo.png";
+    } else secours();
+  };
+});
+addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
