@@ -61,7 +61,6 @@ footer .logo{width:196px}
 footer div{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 28px}
 footer div a{font-weight:400}
 footer div a.actif{font-weight:700}
-footer div a{font-weight:400}
 
 /* ===== Page About : illusion de glissement ===== */
 #about{height:230vh;min-height:230vh;padding:0}
@@ -74,6 +73,7 @@ footer div a{font-weight:400}
 .colonnes p{margin-bottom:1.7em}
 .portrait-wrap{position:absolute;left:50%;bottom:0;height:98vh;height:98svh;aspect-ratio:1024/682;transform:translate3d(-50%,69%,0);z-index:3;pointer-events:none;will-change:transform}
 .portrait-wrap img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom center;user-select:none}
+.portrait-close{display:none}
 
 #contact{align-items:center;justify-content:space-between;padding:100px 20px 44px}
 #contact ul{list-style:none;margin:auto;font-size:clamp(14px,1.25vw,24px);line-height:1.8;overflow-wrap:anywhere}
@@ -86,17 +86,20 @@ footer div a{font-weight:400}
 @media(min-width:901px){.sombre nav.haut a,.sombre nav.haut button{color:#fff}}
 @media(max-width:1000px),(max-height:680px){
  #about{height:auto;min-height:100svh}
- .about-scene{position:relative;height:auto;min-height:100svh;overflow:visible;padding:88px clamp(20px,6vw,64px) 0}
+ .about-scene{position:relative;height:auto;min-height:100svh;overflow:visible;padding:88px clamp(20px,6vw,64px) 48px}
  .colonnes{grid-template-columns:repeat(2,1fr);gap:32px 6%;font-size:14px;line-height:1.75}
  .colonnes h3{font-size:18px;margin-bottom:1em}
  .colonnes p{margin-bottom:1.2em}
- .portrait-wrap{position:relative;left:auto;bottom:auto;width:min(92vw,540px);height:auto;margin:24px auto 0;transform:none}
+ .portrait-wrap{position:fixed;left:50%;bottom:0;width:min(105vw,520px);height:auto;aspect-ratio:1024/682;transform:translate3d(-50%,0,0);z-index:3;pointer-events:none;transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .25s ease,visibility 0s linear 0s}
+ .portrait-wrap.ferme{opacity:0;visibility:hidden;transform:translate3d(-50%,35%,0);transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .25s ease,visibility 0s linear .35s}
+ .portrait-close{display:flex;align-items:center;justify-content:center;position:absolute;top:8%;left:65%;width:clamp(30px,8.5vw,38px);height:clamp(30px,8.5vw,38px);border-radius:50%;background:#ededed;color:var(--bleu);box-shadow:0 2px 10px rgba(0,0,0,.12);pointer-events:auto;z-index:4}
+ .portrait-close svg{width:46%;height:46%;display:block}
+ .portrait-wrap.ferme .portrait-close{pointer-events:none}
 }
 @media(max-width:600px){
  .colonnes,.galerie{grid-template-columns:1fr}
  .hero img{aspect-ratio:3/2;margin-top:64px}
  #about h1{font-size:clamp(48px,14vw,76px);margin-bottom:32px}
- .portrait-wrap{width:100%;max-width:440px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -152,8 +155,13 @@ footer div a{font-weight:400}
         <p data-en="English - Intermediate (B1/2)">Anglais - Intermédiaire (B1/2)</p>
         <p data-en="German - School level (A2)">Allemand - Scolaire (A2)</p></div>
     </div>
-    <div class="portrait-wrap" id="about-portrait" aria-hidden="true">
-      <img id="about-portrait-img" src="assets/portrait.png" alt="">
+    <div class="portrait-wrap" id="about-portrait">
+      <button type="button" class="portrait-close" id="about-portrait-close" aria-label="Masquer le portrait">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6L18 18M18 6L6 18"/>
+        </svg>
+      </button>
+      <img id="about-portrait-img" src="assets/portrait.png" alt="Portrait Herwede Cyrian">
     </div>
   </div>
 </section>
@@ -302,6 +310,7 @@ function animerPortrait(){
 }
 addEventListener("scroll", majCiblePortrait, {passive:true});
 addEventListener("resize", majCiblePortrait, {passive:true});
+$("#about-portrait-close").onclick = () => $("#about-portrait").classList.add("ferme");
 
 function route(){
   let id = location.hash.slice(1) || "accueil";
@@ -316,14 +325,10 @@ function route(){
     portraitCible = PORTRAIT_DEBUT;
     portraitActuel = PORTRAIT_DEBUT;
     const w = $("#about-portrait");
-    if(w) w.style.transform = aboutDesktop() ? `translate3d(-50%, ${PORTRAIT_DEBUT}%, 0)` : "";
-  }
-}
-  if(id==="about"){
-    portraitCible = PORTRAIT_DEBUT;
-    portraitActuel = PORTRAIT_DEBUT;
-    const w = $("#about-portrait");
-    if(w) w.style.transform = `translate3d(-50%, ${PORTRAIT_DEBUT}%, 0)`;
+    if(w){
+      w.classList.remove("ferme");
+      w.style.transform = aboutDesktop() ? `translate3d(-50%, ${PORTRAIT_DEBUT}%, 0)` : "";
+    }
   }
 }
 function animerTexte(el){
