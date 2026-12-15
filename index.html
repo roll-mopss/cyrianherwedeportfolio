@@ -75,6 +75,17 @@ footer div a.actif{font-weight:700}
 .portrait-wrap img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom center;user-select:none}
 .portrait-close{display:none}
 
+/* ===== Badge interactif sur la page Swipe ===== */
+.swipe-interactif{position:absolute;right:calc(2.5% + 50px);top:18.5%;z-index:4;width:clamp(125px,15vw,285px);pointer-events:none;user-select:none;transition:opacity .35s ease,transform .35s ease}
+.swipe-interactif.masque{opacity:0;transform:translateY(-6px) scale(.94);visibility:hidden;transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s}
+.swipe-interactif img{display:block;width:100%;height:auto}
+.swipe-interactif.secours{width:auto;background:var(--bleu);color:#fff;font:700 clamp(11px,1.05vw,20px)/1.2 Mono,monospace;padding:.55em 1.05em;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,48,236,.22)}
+.swipe-interactif.secours::after{content:"";position:absolute;left:18%;bottom:-7px;border:8px solid transparent;border-top-color:var(--bleu);border-bottom:0;border-left:0;transform:skewX(-18deg)}
+.swipe-voile{position:fixed;inset:0;width:100%;height:100%;z-index:4;background:transparent;border:0;padding:0;margin:0;outline:none;cursor:pointer;transform:none!important;-webkit-tap-highlight-color:transparent}
+@media(max-width:900px){
+ .swipe-interactif{top:calc(64px + 15%);right:calc(2% + 50px);width:clamp(105px,21vw,175px)}
+}
+
 #contact{align-items:center;justify-content:space-between;padding:100px 20px 44px}
 #contact ul{list-style:none;margin:auto;font-size:clamp(14px,1.25vw,24px);line-height:1.8;overflow-wrap:anywhere}
 #contact ul a{color:#000;font:inherit}
@@ -122,7 +133,14 @@ footer div a.actif{font-weight:700}
 
 <section class="page" id="projet">
   <nav class="haut"><div><a href="#projets">menu</a><a href="#about">about</a><a href="#contact">contact</a></div><button class="langue">fr/en</button></nav>
-  <div class="hero"><img id="p-hero" alt=""><iframe id="p-demo" title="Lecteur Swipe interactif" hidden></iframe></div>
+  <div class="hero">
+    <img id="p-hero" alt="">
+    <iframe id="p-demo" title="Lecteur Swipe interactif" hidden></iframe>
+    <div class="swipe-interactif" id="swipe-interactif" hidden>
+      <img id="swipe-interactif-img" src="assets/interactif.png" data-src-en="assets/interactif-en.png" alt="C'est interactif !">
+    </div>
+  </div>
+  <button type="button" class="swipe-voile" id="swipe-voile" aria-label="Masquer l'indication interactif" hidden></button>
   <p class="legende"><a id="p-plein" href="lecteur/index.html" target="_blank" data-en="full screen ↗">plein écran ↗</a><span id="p-legende"></span></p>
   <div class="galerie" id="p-galerie"></div>
   <h2 id="p-accroche"></h2>
@@ -162,7 +180,7 @@ footer div a.actif{font-weight:700}
           <path d="M6 6L18 18M18 6L6 18"/>
         </svg>
       </button>
-      <img id="about-portrait-img" src="assets/portrait.png" alt="Portrait Herwede Cyrian">
+      <img id="about-portrait-img" src="assets/portrait.png" data-src-en="assets/portrait-en.png" alt="Portrait Herwede Cyrian">
     </div>
   </div>
 </section>
@@ -271,6 +289,9 @@ function projet(){
   const p = projets[i], nom = p.titre.replace("\n","").toLowerCase();
   const h = $("#p-hero"), d = $("#p-demo");
   h.hidden = !!p.demo; d.hidden = !p.demo; $("#p-plein").style.visibility = p.demo ? "" : "hidden";
+  const si = $("#swipe-interactif"), sv = $("#swipe-voile");
+  if(si) si.hidden = !p.demo;
+  if(sv) sv.hidden = !p.demo || (si && si.classList.contains("masque"));
   if(p.demo){ if(d.getAttribute("src") !== p.demo) d.src = p.demo; } else d.removeAttribute("src");
   h.style.visibility = p.hero ? "" : "hidden";
   if(p.hero) h.src = p.hero; else h.removeAttribute("src");
@@ -311,12 +332,47 @@ addEventListener("scroll", majCiblePortrait, {passive:true});
 addEventListener("resize", majCiblePortrait, {passive:true});
 $("#about-portrait-close").onclick = () => $("#about-portrait").classList.add("ferme");
 
+const swipeInteractif = $("#swipe-interactif"), swipeInteractifImg = $("#swipe-interactif-img"), swipeVoile = $("#swipe-voile");
+let siExtIdx = 0, siEnFallback = false;
+function masquerSwipeInteractif(){
+  if(swipeInteractif && !swipeInteractif.hidden) swipeInteractif.classList.add("masque");
+  if(swipeVoile) swipeVoile.hidden = true;
+}
+if(swipeVoile){
+  swipeVoile.onclick = masquerSwipeInteractif;
+}
+if(swipeInteractif && swipeInteractifImg){
+  const exts = ["png", "webp", "jpg", "jpeg"];
+  swipeInteractifImg.onerror = () => {
+    const isEnSrc = swipeInteractifImg.getAttribute("src").includes("interactif-en.");
+    if(siExtIdx + 1 < exts.length){
+      siExtIdx++;
+      swipeInteractifImg.src = (isEnSrc ? "assets/interactif-en." : "assets/interactif.") + exts[siExtIdx];
+    } else if(isEnSrc && !siEnFallback){
+      siEnFallback = true;
+      siExtIdx = 0;
+      swipeInteractifImg.src = "assets/interactif." + exts[0];
+    } else {
+      swipeInteractif.classList.add("secours");
+      swipeInteractif.textContent = en ? "It's interactive!" : "C'est interactif !";
+    }
+  };
+}
+
 function route(){
   let id = location.hash.slice(1) || "accueil";
   const m = id.match(/^projet-(\d+)$/);
-  if(m && projets[m[1]-1]){ i = m[1]-1; projet(); id = "projet"; }
+  if(m && projets[m[1]-1]){
+    i = m[1]-1;
+    if(swipeInteractif) swipeInteractif.classList.remove("masque");
+    projet();
+    id = "projet";
+  }
   if(!document.getElementById(id)) id = "accueil";
-  if(id!=="projet") $("#p-demo").removeAttribute("src");
+  if(id!=="projet"){
+    $("#p-demo").removeAttribute("src");
+    if(swipeVoile) swipeVoile.hidden = true;
+  }
   document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id===id));
   if(id==="projets") carte();
   scrollTo(0,0);
@@ -355,6 +411,18 @@ document.querySelectorAll(".langue").forEach(b => b.onclick = () => {
     e.innerHTML = en ? e.dataset.en : e.dataset.fr;
     if(e.closest(".page.on")) animerTexte(e);
   });
+  siExtIdx = 0; siEnFallback = false;
+  if(swipeInteractif && swipeInteractif.classList.contains("secours")){
+    swipeInteractif.textContent = en ? "It's interactive!" : "C'est interactif !";
+  }
+  document.querySelectorAll("[data-src-en]").forEach(e => {
+    e.dataset.srcFr ??= e.getAttribute("src");
+    if(e.id !== "swipe-interactif-img"){
+      e.onerror = () => { if(e.getAttribute("src") !== e.dataset.srcFr) e.src = e.dataset.srcFr; };
+    }
+    e.alt = en ? "It's interactive!" : "C'est interactif !";
+    e.src = en ? e.dataset.srcEn : e.dataset.srcFr;
+  });
   carte();
   if($("#projets").classList.contains("on")) animerTexte($(".carte span"));
   if($("#projet").classList.contains("on")){
@@ -379,7 +447,7 @@ $("#projets").addEventListener("wheel", e => {
 
 document.addEventListener("click", e => {
   const btn = e.target.closest("a, button");
-  if(!btn || btn.classList.contains("carte") || btn.classList.contains("langue")) return;
+  if(!btn || btn.classList.contains("carte") || btn.classList.contains("langue") || btn.classList.contains("swipe-voile")) return;
   btn.classList.remove("rebond");
   void btn.offsetWidth;
   btn.classList.add("rebond");
